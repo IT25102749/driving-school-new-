@@ -1,0 +1,11 @@
+﻿/temp_backup/
+/target/
+/.idea/
+/.smarttomcat/
+/generate_git_history.ps1
+/implementation_plan.md
+/task.md
+/walkthrough.md
+*.class
+*.log
+*.tmp
