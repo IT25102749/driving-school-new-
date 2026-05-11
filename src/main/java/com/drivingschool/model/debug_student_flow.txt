@@ -1,0 +1,4 @@
+﻿TODO notes for Student profiles:
+- Registration flow: complete database mappings
+- Dashboard: verify notifications retrieval query
+- Deletion: soft-delete triggers
