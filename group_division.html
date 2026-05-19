@@ -1,0 +1,1889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DriveEdu — Group Contribution & Task Division Matrix</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-dark: #070b19;
+      --bg-surface: #0f162d;
+      --bg-surface-hover: #182246;
+      --border-color: rgba(255, 255, 255, 0.06);
+      --border-hover: rgba(255, 255, 255, 0.12);
+      
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      
+      --m1-color: #ff7675;
+      --m1-gradient: linear-gradient(135deg, #ff7675, #ef5777);
+      --m2-color: #55efc4;
+      --m2-gradient: linear-gradient(135deg, #55efc4, #05c46b);
+      --m3-color: #74b9ff;
+      --m3-gradient: linear-gradient(135deg, #74b9ff, #0984e3);
+      --m4-color: #f39c12;
+      --m4-gradient: linear-gradient(135deg, #f39c12, #e67e22);
+      --m5-color: #a29bfe;
+      --m5-gradient: linear-gradient(135deg, #a29bfe, #6c5ce7);
+      --m6-color: #fd79a8;
+      --m6-gradient: linear-gradient(135deg, #fd79a8, #e84393);
+      
+      --gold: #d4af37;
+      --gold-glow: rgba(212, 175, 55, 0.15);
+      
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 10px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-dark);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--bg-surface);
+      border-radius: 5px;
+      border: 2px solid var(--bg-dark);
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--bg-surface-hover);
+    }
+
+    /* Glowing decorative circles */
+    .glow-bg {
+      position: fixed;
+      width: 600px;
+      height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(108, 92, 231, 0.08) 0%, rgba(0, 0, 0, 0) 70%);
+      top: -200px;
+      right: -200px;
+      pointer-events: none;
+      z-index: -1;
+    }
+    .glow-bg-left {
+      position: fixed;
+      width: 500px;
+      height: 500px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(212, 175, 55, 0.05) 0%, rgba(0, 0, 0, 0) 70%);
+      bottom: -150px;
+      left: -150px;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    /* Container */
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 40px 24px;
+    }
+
+    /* Header styling */
+    header {
+      text-align: center;
+      margin-bottom: 60px;
+      position: relative;
+    }
+    .header-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(212, 175, 55, 0.08);
+      border: 1px solid rgba(212, 175, 55, 0.2);
+      color: var(--gold);
+      padding: 6px 16px;
+      border-radius: 100px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    }
+    header h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 3rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #fff 30%, #a5b4fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.2;
+    }
+    header p {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      max-width: 700px;
+      margin: 16px auto 0;
+    }
+
+    /* Stats Panel */
+    .stats-panel {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      margin-bottom: 40px;
+    }
+    .stat-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      transition: var(--transition);
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
+    }
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(to right, var(--gold), var(--m5-color));
+      opacity: 0.7;
+    }
+    .stat-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--border-hover);
+      box-shadow: 0 8px 35px rgba(0, 0, 0, 0.3);
+    }
+    .stat-card h3 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+    .stat-card p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Interactive Filters & Controls */
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 30px;
+      background: rgba(15, 22, 45, 0.4);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-color);
+      padding: 16px 24px;
+      border-radius: 16px;
+    }
+    .search-wrapper {
+      position: relative;
+      flex: 1;
+      max-width: 500px;
+    }
+    .search-wrapper svg {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-dim);
+      width: 20px;
+      height: 20px;
+    }
+    .search-input {
+      width: 100%;
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px 16px 12px 48px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.95rem;
+      outline: none;
+      transition: var(--transition);
+    }
+    .search-input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15);
+    }
+    .filter-tabs {
+      display: flex;
+      gap: 8px;
+    }
+    .tab-btn {
+      background: transparent;
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .tab-btn:hover {
+      color: #fff;
+      background: var(--bg-surface);
+      border-color: var(--border-hover);
+    }
+    .tab-btn.active {
+      color: var(--bg-dark);
+      background: #fff;
+      border-color: #fff;
+      font-weight: 700;
+    }
+
+    /* Grid Layout */
+    .members-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 30px;
+      margin-bottom: 60px;
+    }
+
+    @media (max-width: 968px) {
+      .members-grid {
+        grid-template-columns: 1fr;
+      }
+      .stats-panel {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .controls {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+
+    /* Member Card Styling */
+    .member-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      padding: 32px;
+      position: relative;
+      overflow: hidden;
+      transition: var(--transition);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .member-card:hover {
+      transform: translateY(-8px);
+      border-color: var(--active-color);
+      box-shadow: 0 15px 50px rgba(0, 0, 0, 0.35), 0 0 30px rgba(var(--active-color-rgb), 0.1);
+    }
+
+    /* Card Header */
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      padding-bottom: 20px;
+      position: relative;
+    }
+    .avatar-wrapper {
+      position: relative;
+    }
+    .avatar {
+      width: 70px;
+      height: 70px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: #fff;
+      background: var(--active-gradient);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      position: relative;
+      z-index: 1;
+    }
+    .avatar-glow {
+      position: absolute;
+      top: -2px;
+      left: -2px;
+      right: -2px;
+      bottom: -2px;
+      border-radius: 22px;
+      background: var(--active-gradient);
+      z-index: 0;
+      opacity: 0.4;
+      filter: blur(8px);
+    }
+    .header-details {
+      flex: 1;
+    }
+    .header-details h2 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.01em;
+    }
+    .header-details .domain-badge {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--active-color);
+      margin-top: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    
+    /* Email Container */
+    .email-container {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid var(--border-color);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-family: monospace;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: var(--transition);
+      user-select: none;
+      width: fit-content;
+      margin-top: 8px;
+    }
+    .email-container:hover {
+      border-color: rgba(255, 255, 255, 0.15);
+      color: #fff;
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .email-container svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    /* DB Tables Section */
+    .db-section {
+      background: rgba(0, 0, 0, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.03);
+      padding: 18px;
+      border-radius: 16px;
+    }
+    .section-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #fff;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .table-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .table-tag {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-color);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: monospace;
+    }
+    .table-tag::before {
+      content: '';
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--active-color);
+    }
+
+    /* Files Section */
+    .files-container {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .file-group {
+      background: rgba(0, 0, 0, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.03);
+      padding: 18px;
+      border-radius: 16px;
+    }
+    .file-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 180px;
+      overflow-y: auto;
+      padding-right: 6px;
+    }
+    .file-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-family: monospace;
+      color: var(--text-muted);
+      transition: var(--transition);
+    }
+    .file-item:hover {
+      background: rgba(255, 255, 255, 0.04);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+    .file-type-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+    .type-model { background: rgba(108, 92, 231, 0.15); color: #a29bfe; border: 1px solid rgba(108, 92, 231, 0.3); }
+    .type-service { background: rgba(0, 184, 148, 0.15); color: #55efc4; border: 1px solid rgba(0, 184, 148, 0.3); }
+    .type-servlet { background: rgba(9, 132, 227, 0.15); color: #74b9ff; border: 1px solid rgba(9, 132, 227, 0.3); }
+    .type-view { background: rgba(253, 121, 168, 0.15); color: #fd79a8; border: 1px solid rgba(253, 121, 168, 0.3); }
+    .type-util { background: rgba(243, 156, 18, 0.15); color: #f39c12; border: 1px solid rgba(243, 156, 18, 0.3); }
+
+    /* Custom scrollbar for file lists */
+    .file-list::-webkit-scrollbar {
+      width: 4px;
+    }
+    .file-list::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .file-list::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+    }
+
+    /* OOP & CRUD Collapsible Sections */
+    .collapsible-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media(max-width: 500px) {
+      .collapsible-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .collapsible-card {
+      background: rgba(0, 0, 0, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.03);
+      padding: 18px;
+      border-radius: 16px;
+    }
+    .details-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .details-item {
+      font-size: 0.85rem;
+    }
+    .details-item strong {
+      color: #fff;
+      display: block;
+      margin-bottom: 2px;
+      font-weight: 600;
+    }
+    .details-item span {
+      color: var(--text-muted);
+    }
+
+    /* Git Clash-Free sandbox widget */
+    .sandbox-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      padding: 40px;
+      margin-bottom: 60px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+    }
+    .sandbox-panel::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(to right, #ef5777, #575fcf, #4bcffa, #34e7e4, #0be881, #ffd32a);
+    }
+    .sandbox-header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .sandbox-header h2 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+    .sandbox-header p {
+      color: var(--text-muted);
+      font-size: 1rem;
+      margin-top: 8px;
+    }
+    .sandbox-form {
+      display: grid;
+      grid-template-columns: 1.2fr 1.2fr 1fr;
+      gap: 20px;
+      align-items: flex-end;
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid var(--border-color);
+      padding: 24px;
+      border-radius: 16px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 768px) {
+      .sandbox-form {
+        grid-template-columns: 1fr;
+      }
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .form-group label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .form-select {
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      color: #fff;
+      padding: 12px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      outline: none;
+      cursor: pointer;
+      transition: var(--transition);
+      width: 100%;
+    }
+    .form-select:focus {
+      border-color: var(--gold);
+    }
+    .sandbox-btn {
+      background: linear-gradient(135deg, var(--gold), #b38f20);
+      color: #fff;
+      border: none;
+      padding: 14px 24px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+    }
+    .sandbox-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4);
+    }
+    .sandbox-result {
+      background: rgba(0, 0, 0, 0.15);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 24px;
+      display: none;
+      animation: fadeIn 0.4s ease forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .result-alert {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 16px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+    }
+    .alert-success {
+      background: rgba(5, 196, 107, 0.1);
+      border: 1px solid rgba(5, 196, 107, 0.2);
+      color: var(--m2-color);
+    }
+    .alert-danger {
+      background: rgba(239, 87, 119, 0.1);
+      border: 1px solid rgba(239, 87, 119, 0.2);
+      color: var(--m1-color);
+    }
+    .result-alert svg {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    
+    /* Database visual schema mapper */
+    .db-mapper-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      padding: 40px;
+      margin-bottom: 60px;
+      position: relative;
+    }
+    .db-mapper-title {
+      text-align: center;
+      margin-bottom: 35px;
+    }
+    .db-mapper-title h2 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: #fff;
+    }
+    .db-mapper-title p {
+      color: var(--text-muted);
+      font-size: 1rem;
+      margin-top: 8px;
+    }
+    .db-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 16px;
+    }
+    @media(max-width: 1200px) {
+      .db-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+    @media(max-width: 768px) {
+      .db-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    @media(max-width: 480px) {
+      .db-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .db-table-card {
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 20px;
+      position: relative;
+      transition: var(--transition);
+      cursor: pointer;
+    }
+    .db-table-card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      border-radius: 16px 16px 0 0;
+      background: var(--active-color);
+    }
+    .db-table-card:hover {
+      transform: translateY(-4px) scale(1.02);
+      border-color: var(--active-color);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+    }
+    .table-name {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      color: #fff;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .table-owner-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--active-color);
+      box-shadow: 0 0 10px var(--active-color);
+    }
+    .table-columns {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-family: monospace;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .col-pk {
+      color: var(--gold);
+      font-weight: bold;
+    }
+    .col-fk {
+      color: #74b9ff;
+    }
+
+    /* Workflow Rules section */
+    .rules-panel {
+      background: rgba(15, 22, 45, 0.5);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      padding: 40px;
+      margin-bottom: 40px;
+      display: flex;
+      align-items: center;
+      gap: 40px;
+    }
+    @media(max-width: 968px) {
+      .rules-panel {
+        flex-direction: column;
+        gap: 30px;
+      }
+    }
+    .rules-content {
+      flex: 1.2;
+    }
+    .rules-content h2 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 16px;
+    }
+    .rules-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      list-style: none;
+    }
+    .rule-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+    }
+    .rule-icon {
+      background: rgba(212, 175, 55, 0.1);
+      color: var(--gold);
+      border: 1px solid rgba(212, 175, 55, 0.2);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-weight: bold;
+      font-size: 0.9rem;
+    }
+    .rule-text strong {
+      color: #fff;
+      display: block;
+      margin-bottom: 4px;
+      font-size: 0.95rem;
+    }
+    .rule-text span {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+    .rules-visual {
+      flex: 0.8;
+      background: rgba(0,0,0,0.3);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      align-self: stretch;
+      justify-content: center;
+    }
+    .flow-step {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+    }
+    .flow-step:not(:last-child)::after {
+      content: '↓';
+      position: absolute;
+      bottom: -22px;
+      left: 30px;
+      color: var(--text-dim);
+      font-size: 1.2rem;
+      font-weight: bold;
+    }
+    .flow-step-icon {
+      width: 24px;
+      height: 24px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+    }
+
+    /* Footer styling */
+    footer {
+      text-align: center;
+      padding: 40px 0;
+      border-top: 1px solid var(--border-color);
+      color: var(--text-dim);
+      font-size: 0.9rem;
+    }
+    footer a {
+      color: var(--gold);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    /* Clipboard notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--bg-surface);
+      border: 1px solid var(--gold);
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: var(--transition);
+      z-index: 1000;
+    }
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="glow-bg"></div>
+  <div class="glow-bg-left"></div>
+
+  <div class="container">
+    
+    <!-- HEADER -->
+    <header>
+      <div class="header-badge">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+        SLIIT CSE Group Allocation System
+      </div>
+      <h1>DriveEdu System Matrix</h1>
+      <p>A professionally structured, clash-free database-and-code division blueprint mapping the contributions of 6 team members across custom MVC layers, ensuring seamless integration with zero Git conflicts.</p>
+    </header>
+
+    <!-- STATS PANEL -->
+    <div class="stats-panel">
+      <div class="stat-card">
+        <h3>6</h3>
+        <p>Group Members</p>
+      </div>
+      <div class="stat-card">
+        <h3>10</h3>
+        <p>Database Tables</p>
+      </div>
+      <div class="stat-card">
+        <h3>30</h3>
+        <p>Java Source Files</p>
+      </div>
+      <div class="stat-card">
+        <h3>25</h3>
+        <p>JSP Front-End Views</p>
+      </div>
+    </div>
+
+    <!-- CONTROLS & SEARCH -->
+    <div class="controls">
+      <div class="search-wrapper">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <input type="text" id="searchInput" class="search-input" placeholder="Search by file name (e.g. Student.java), table name (e.g. vehicles), email, or keyword...">
+      </div>
+      <div class="filter-tabs">
+        <button class="tab-btn active" onclick="filterMembers('all', this)">All Roles</button>
+        <button class="tab-btn" onclick="filterMembers('M1', this)">Student</button>
+        <button class="tab-btn" onclick="filterMembers('M2', this)">Instructor</button>
+        <button class="tab-btn" onclick="filterMembers('M3', this)">Fleet</button>
+        <button class="tab-btn" onclick="filterMembers('M4', this)">Scheduling</button>
+        <button class="tab-btn" onclick="filterMembers('M5', this)">Financial</button>
+        <button class="tab-btn" onclick="filterMembers('M6', this)">Admin/Auth</button>
+      </div>
+    </div>
+
+    <!-- MEMBERS GRID -->
+    <div class="members-grid" id="membersGrid">
+      
+      <!-- MEMBER 1 -->
+      <div class="member-card" data-member="M1" style="--active-color: var(--m1-color); --active-color-rgb: 255, 118, 117; --active-gradient: var(--m1-gradient);">
+        <div class="card-header">
+          <div class="avatar-wrapper">
+            <div class="avatar">01</div>
+            <div class="avatar-glow"></div>
+          </div>
+          <div class="header-details">
+            <h2>Student Profiles & Notifications</h2>
+            <div class="domain-badge">Onboarding & Real-Time Alerts</div>
+            <div class="email-container" onclick="copyEmail('it25102749@my.sliit.lk')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+              it25102749@my.sliit.lk
+            </div>
+          </div>
+        </div>
+
+        <div class="db-section">
+          <div class="section-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22c5.523 0 10-2.239 10-5V7c0-2.761-4.477-5-10-5S2 4.239 2 7v10c0 2.761 4.477 5 10 5z"></path><path d="M22 7c0 2.761-4.477 5-10 5S2 9.761 2 7"></path><path d="M2 12c0 2.761 4.477 5 10 5s10-2.239 10-5"></path></svg>
+            Assigned Database Tables
+          </div>
+          <div class="table-tags">
+            <span class="table-tag">students</span>
+            <span class="table-tag">notifications</span>
+          </div>
+        </div>
+
+        <div class="files-container">
+          <div class="file-group">
+            <div class="section-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+              Exclusive Source Code Files
+            </div>
+            <div class="file-list">
+              <div class="file-item"><span>Student.java</span><span class="file-type-badge type-model">Model</span></div>
+              <div class="file-item"><span>Notification.java</span><span class="file-type-badge type-model">Model</span></div>
+              <div class="file-item"><span>StudentService.java</span><span class="file-type-badge type-service">Service</span></div>
+              <div class="file-item"><span>NotificationService.java</span><span class="file-type-badge type-service">Service</span></div>
+              <div class="file-item"><span>StudentServlet.java</span><span class="file-type-badge type-servlet">Servlet</span></div>
+              <div class="file-item"><span>StudentDashboardServlet.java</span><span class="file-type-badge type-servlet">Servlet</span></div>
+              <div class="file-item"><span>NotificationServlet.java</span><span class="file-type-badge type-servlet">Servlet</span></div>
+              <div class="file-item"><span>WEB-INF/views/student/list.jsp</span><span class="file-type-badge type-view">View</span></div>
+              <div class="file-item"><span>WEB-INF/views/student/form.jsp</span><span class="file-type-badge type-view">View</span></div>
+              <div class="file-item"><span>WEB-INF/views/student/dashboard.jsp</span><span class="file-type-badge type-view">View</span></div>
+              <div class="file-item"><span>WEB-INF/views/notifications.jsp</span><span class="file-type-badge type-view">View</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="collapsible-grid">
+          <div class="collapsible-card">
+            <div class="section-title">OOP Design Patterns</div>
+            <ul class="details-list">
+              <li class="details-item"><strong>Inheritance (IS-A)</strong><span>Student inherits credentials and profile status from the Person abstract base class.</span></li>
+              <li class="details-item"><strong>Encapsulation</strong><span>Fields like dob, address, and nicNumber are highly secured via private fields and clean public accessors.</span></li>
+            </ul>
+          </div>
+          <div class="collapsible-card">
+            <div class="section-title">CRUD Functionalities</div>
+            <ul class="details-list">
+              <li class="details-item"><strong>CREATE</strong><span>Onboard students inside database, and log welcome entries to notification records.</span></li>
+              <li class="details-item"><strong>READ</strong><span>Fetch student profile details and real-time dashboard metrics dashboard panels.</span></li>
+              <li class="details-item"><strong>UPDATE</strong><span>Modify dob/address information or mark notifications as read.</span></li>
+              <li class="details-item"><strong>DELETE</strong><span>Deactivate accounts (soft-delete) or purge notifications entirely.</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- MEMBER 2 -->
+      <div class="member-card" data-member="M2" style="--active-color: var(--m2-color); --active-color-rgb: 85, 239, 196; --active-gradient: var(--m2-gradient);">
+        <div class="card-header">
+          <div class="avatar-wrapper">
+            <div class="avatar">02</div>
+            <div class="avatar-glow"></div>
+          </div>
+          <div class="header-details">
+            <h2>Instructor Profiles & Progress</h2>
+            <div class="domain-badge">Recruitment & Evaluations Logs</div>
+            <div class="email-container" onclick="copyEmail('it25102735@my.sliit.lk')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+              it25102735@my.sliit.lk
+            </div>
+          </div>
+        </div>
+
+        <div class="db-section">
+          <div class="section-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22c5.523 0 10-2.239 10-5V7c0-2.761-4.477-5-10-5S2 4.239 2 7v10c0 2.761 4.477 5 10 5z"></path><path d="M22 7c0 2.761-4.477 5-10 5S2 9.761 2 7"></path><path d="M2 12c0 2.761 4.477 5 10 5s10-2.239 10-5"></path></svg>
+            Assigned Database Tables
+          </div>
+          <div class="table-tags">
+            <span class="table-tag">instructors</span>
+          </div>
+        </div>
+
+        <div class="files-container">
+          <div class="file-group">
+            <div class="section-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+              Exclusive Source Code Files
+            </div>
+            <div class="file-list">
+              <div class="file-item"><span>Instructor.java</span><span class="file-type-badge type-model">Model</span></div>
+              <div class="file-item"><span>InstructorService.java</span><span class="file-type-badge type-service">Service</span></div>
+              <div class="file-item"><span>InstructorServlet.java</span><span class="file-type-badge type-servlet">Servlet</span></div>
+              <div class="file-item"><span>InstructorDashboardServlet.java</span><span class="file-type-badge type-servlet">Servlet</span></div>
+              <div class="file-item"><span>InstructorApplyServlet.java</span><span class="file-type-badge type-servlet">Servlet</span></div>
+              <div class="file-item"><span>WEB-INF/views/instructor/list.jsp</span><span class="file-type-badge type-view">View</span></div>
+              <div class="file-item"><span>WEB-INF/views/instructor/form.jsp</span><span class="file-type-badge type-view">View</span></div>
+              <div class="file-item"><span>WEB-INF/views/instructor/dashboard.jsp</span><span class="file-type-badge type-view">View</span></div>
+              <div class="file-item"><span>WEB-INF/views/auth/instructor_apply.jsp</span><span class="file-type-badge type-view">View</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="collapsible-grid">
+          <div class="collapsible-card">
+            <div class="section-title">OOP Design Patterns</div>
+            <ul class="details-list">
+              <li class="details-item"><strong>Polymorphism</strong><span>Overrides abstract getRole() to yield "instructor" and inherits properties from abstract class Person.</span></li>
+              <li class="details-item"><strong>Dependency (Uses)</strong><span>Uses Student and LessonSlot models dynamically to compile candidate eval remarks on lessons.</span></li>
+            </ul>
+          </div>
+          <div class="collapsible-card">
+            <div class="section-title">CRUD Functionalities</div>
+            <ul class="details-list">
+              <li class="details-item"><strong>CREATE</strong><span>Onboard new instructors and insert candidate recruitment application details.</span></li>
+              <li class="details-item"><strong>READ</strong><span>Fetch full instructor lists, profile details, and dynamic student review logs.</span></li>
+              <li class="details-item"><strong>UPDATE</strong><span>Modify credentials details, update lesson review scores, or edit certifications.</span></li>
+              <li class="details-item"><strong>DELETE</strong><span>Deactivate accounts by toggling status to inactive or pending fields.</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- MEMBER 3 -->
+      <div class="member-card" data-member="M3" style="--active-color: var(--m3-color); --active-color-rgb: 116, 185, 255; --active-gradient: var(--m3-gradient);">
+        <div class="card-header">
+          <div class="avatar-wrapper">
+            <div class="avatar">03</div>
+            <div class="avatar-glow"></div>
+          </div>
+          <div class="header-details">
+            <h2>Vehicle Fleet Inventory</h2>
+            <div class="domain-badge">Asset Allocation & Classifications</div>
+            <div class="email-container" onclick="copyEmail('it25102894@my.sliit.lk')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+              it25102894@my.sliit.lk
+            </div>
+          </div>
+        </div>
+
+        <div class="db-section">
+          <div class="section-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22c5.523 0 10-2.239 10-5V7c0-2.761-4.477-5-10-5S2 4.239 2 7v10c0 2.761 4.477 5 10 5z"></path><path d="M22 7c0 2.761-4.477 5-10 5S2 9.761 2 7"></path><path d="M2 12c0 2.761 4.477 5 10 5s10-2.239 10-5"></path></svg>
+            Assigned Database Tables
+          </div>
+          <div class="table-tags">
+            <span class="table-tag">vehicles</span>
+          </div>
+        </div>
+
+        <div class="files-container">
+          <div class="file-group">
+            <div class="section-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+              Exclusive Source Code Files
+            </div>
+            <div class="file-list">
+              <div class="file-item"><span>Vehicle.java</span><span class="file-type-badge type-model">Model</span></div>
+              <div class="file-item"><span>VehicleService.java</span><span class="file-type-badge type-service">Service</span></div>
+              <div class="file-item"><span>VehicleServlet.java</span><span class="file-type-badge type-servlet">Servlet</span></div>
+              <div class="file-item"><span>WEB-INF/views/vehicle/list.jsp</span><span class="file-type-badge type-view">View</span></div>
+              <div class="file-item"><span>WEB-INF/views/vehicle/form.jsp</span><span class="file-type-badge type-view">View</span></div>
+              <div class="file-item"><span>WEB-INF/views/public_vehicles.jsp</span><span class="file-type-badge type-view">View</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="collapsible-grid">
+          <div class="collapsible-card">
+            <div class="section-title">OOP Design Patterns</div>
+            <ul class="details-list">
+              <li class="details-item"><strong>Realization (Interface)</strong><span>Vehicle implements Identifiable contract, overriding getId() to return vehicleId dynamic references.</span></li>
+              <li class="details-item"><strong>Encapsulation</strong><span>Transmission types (automatic/manual) and registrationNo are private, editable only through setters.</span></li>
+            </ul>
+          </div>
+          <div class="collapsible-card">
+            <div class="section-title">CRUD Functionalities</div>
+            <ul class="details-list">
+              <li class="details-item"><strong>CREATE</strong><span>Register new fleet vehicles inside driving school database inventory logs.</span></li>
+              <li class="details-item"><strong>READ</strong><span>Retrieve available vehicles filterable by category, transmission type, or license types.</span></li>
+              <li class="details-item"><strong>UPDATE</strong><span>Modify specifications, log mileage updates, or adjust maintenance flags.</span></li>
+              <li class="details-item"><strong>DELETE</strong><span>Retire training vehicles and drop outdated inventory parameters.</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- MEMBER 4 -->
+      <div class="member-card" data-member="M4" style="--active-color: var(--m4-color); --active-color-rgb: 243, 156, 18; --active-gradient: var(--m4-gradient);">
+        <div class="card-header">
+          <div class="avatar-wrapper">
+            <div class="avatar">04</div>
+            <div class="avatar-glow"></div>
+          </div>
+          <div class="header-details">
+            <h2>Lesson Scheduling & Bookings</h2>
+            <div class="domain-badge">Calendar Coordinates & Bookings</div>
+            <div class="email-container" onclick="copyEmail('it25102905@my.sliit.lk')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+              it25102905@my.sliit.lk
+            </div>
+          </div>
+        </div>
+
+        <div class="db-section">
+          <div class="section-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22c5.523 0 10-2.239 10-5V7c0-2.761-4.477-5-10-5S2 4.239 2 7v10c0 2.761 4.477 5 10 5z"></path><path d="M22 7c0 2.761-4.477 5-10 5S2 9.761 2 7"></path><path d="M2 12c0 2.761 4.477 5 10 5s10-2.239 10-5"></path></svg>
+            Assigned Database Tables
+          </div>
+          <div class="table-tags">
+            <span class="table-tag">lesson_slots</span>
+            <span class="table-tag">slot_bookings</span>
+            <span class="table-tag">schedules</span>
+          </div>
+        </div>
+
+        <div class="files-container">
+          <div class="file-group">
+            <div class="section-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+              Exclusive Source Code Files
+            </div>
+            <div class="file-list">
+              <div class="file-item"><span>LessonSlot.java</span><span class="file-type-badge type-model">Model</span></div>
+              <div class="file-item"><span>Schedule.java</span><span class="file-type-badge type-model">Model</span></div>
+              <div class="file-item"><span>LessonSlotService.java</span><span class="file-type-badge type-service">Service</span></div>
+              <div class="file-item"><span>ScheduleService.java</span><span class="file-type-badge type-service">Service</span></div>
+              <div class="file-item"><span>LessonSlotServlet.java</span><span class="file-type-badge type-servlet">Servlet</span></div>
+              <div class="file-item"><span>StudentSlotServlet.java</span><span class="file-type-badge type-servlet">Servlet</span></div>
+              <div class="file-item"><span>ScheduleServlet.java</span><span class="file-type-badge type-servlet">Servlet</span></div>
+              <div class="file-item"><span>WEB-INF/views/slot/list.jsp</span><span class="file-type-badge type-view">View</span></div>
+              <div class="file-item"><span>WEB-INF/views/slot/form.jsp</span><span class="file-type-badge type-view">View</span></div>
+              <div class="file-item"><span>WEB-INF/views/slot/student_slots.jsp</span><span class="file-type-badge type-view">View</span></div>
+              <div class="file-item"><span>WEB-INF/views/schedule/list.jsp</span><span class="file-type-badge type-view">View</span></div>
+              <div class="file-item"><span>WEB-INF/views/schedule/form.jsp</span><span class="file-type-badge type-view">View</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="collapsible-grid">
+          <div class="collapsible-card">
+            <div class="section-title">OOP Design Patterns</div>
+            <ul class="details-list">
+              <li class="details-item"><strong>Multiple Realizations</strong><span>LessonSlot implements both Bookable and Identifiable interfaces for dynamic flexibility.</span></li>
+              <li class="details-item"><strong>Java 8 Interface Defaults</strong><span>Extends Bookable interface to resolve dynamic default methods like isFull() and getSeatsLeft().</span></li>
+            </ul>
+          </div>
+          <div class="collapsible-card">
+            <div class="section-title">CRUD Functionalities</div>
+            <ul class="details-list">
+              <li class="details-item"><strong>CREATE</strong><span>Insert time slot templates or register lesson bookings in calendars.</span></li>
+              <li class="details-item"><strong>READ</strong><span>Fetch slot parameters, count remaining seats, and review student schedule histories.</span></li>
+              <li class="details-item"><strong>UPDATE</strong><span>Reschedule booked coordinates or increment dynamic booking counters.</span></li>
+              <li class="details-item"><strong>DELETE</strong><span>Cancel lesson bookings and decrease booking reservation numbers.</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- MEMBER 5 -->
+      <div class="member-card" data-member="M5" style="--active-color: var(--m5-color); --active-color-rgb: 162, 155, 254; --active-gradient: var(--m5-gradient);">
+        <div class="card-header">
+          <div class="avatar-wrapper">
+            <div class="avatar">05</div>
+            <div class="avatar-glow"></div>
+          </div>
+          <div class="header-details">
+            <h2>Courses, Cart & Financials</h2>
+            <div class="domain-badge">Commerce & Ledger Invoices</div>
+            <div class="email-container" onclick="copyEmail('it25102843@my.sliit.lk')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+              it25102843@my.sliit.lk
+            </div>
+          </div>
+        </div>
+
+        <div class="db-section">
+          <div class="section-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22c5.523 0 10-2.239 10-5V7c0-2.761-4.477-5-10-5S2 4.239 2 7v10c0 2.761 4.477 5 10 5z"></path><path d="M22 7c0 2.761-4.477 5-10 5S2 9.761 2 7"></path><path d="M2 12c0 2.761 4.477 5 10 5s10-2.239 10-5"></path></svg>
+            Assigned Database Tables
+          </div>
+          <div class="table-tags">
+            <span class="table-tag">courses</span>
+            <span class="table-tag">enrollments</span>
+          </div>
+        </div>
+
+        <div class="files-container">
+          <div class="file-group">
+            <div class="section-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+              Exclusive Source Code Files
+            </div>
+            <div class="file-list">
+              <div class="file-item"><span>Course.java</span><span class="file-type-badge type-model">Model</span></div>
+              <div class="file-item"><span>Enrollment.java</span><span class="file-type-badge type-model">Model</span></div>
+              <div class="file-item"><span>CourseService.java</span><span class="file-type-badge type-service">Service</span></div>
+              <div class="file-item"><span>EnrollmentService.java</span><span class="file-type-badge type-service">Service</span></div>
+              <div class="file-item"><span>CourseServlet.java</span><span class="file-type-badge type-servlet">Servlet</span></div>
+              <div class="file-item"><span>EnrollmentServlet.java</span><span class="file-type-badge type-servlet">Servlet</span></div>
+              <div class="file-item"><span>CartServlet.java</span><span class="file-type-badge type-servlet">Servlet</span></div>
+              <div class="file-item"><span>StudentEnrollServlet.java</span><span class="file-type-badge type-servlet">Servlet</span></div>
+              <div class="file-item"><span>WEB-INF/views/course/list.jsp</span><span class="file-type-badge type-view">View</span></div>
+              <div class="file-item"><span>WEB-INF/views/course/form.jsp</span><span class="file-type-badge type-view">View</span></div>
+              <div class="file-item"><span>WEB-INF/views/enrollment/list.jsp</span><span class="file-type-badge type-view">View</span></div>
+              <div class="file-item"><span>WEB-INF/views/enrollment/form.jsp</span><span class="file-type-badge type-view">View</span></div>
+              <div class="file-item"><span>WEB-INF/views/enrollment/cart.jsp</span><span class="file-type-badge type-view">View</span></div>
+              <div class="file-item"><span>WEB-INF/views/enrollment/cart_checkout.jsp</span><span class="file-type-badge type-view">View</span></div>
+              <div class="file-item"><span>WEB-INF/views/enrollment/payment.jsp</span><span class="file-type-badge type-view">View</span></div>
+              <div class="file-item"><span>WEB-INF/views/enrollment/invoice.jsp</span><span class="file-type-badge type-view">View</span></div>
+              <div class="file-item"><span>WEB-INF/views/enrollment/student_enroll.jsp</span><span class="file-type-badge type-view">View</span></div>
+              <div class="file-item"><span>WEB-INF/views/enrollment/course_details.jsp</span><span class="file-type-badge type-view">View</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="collapsible-grid">
+          <div class="collapsible-card">
+            <div class="section-title">OOP Design Patterns</div>
+            <ul class="details-list">
+              <li class="details-item"><strong>Aggregation</strong><span>Enrollment aggregates both Student and Course domain models dynamically by mapping composite parameters.</span></li>
+              <li class="details-item"><strong>Abstraction</strong><span>Exposes payment verification methods via clean abstraction, resolving cart structures generically.</span></li>
+            </ul>
+          </div>
+          <div class="collapsible-card">
+            <div class="section-title">CRUD Functionalities</div>
+            <ul class="details-list">
+              <li class="details-item"><strong>CREATE</strong><span>Onboard training packages, and issue invoices inside database on cart checkouts.</span></li>
+              <li class="details-item"><strong>READ</strong><span>View financial invoices, query packages tables, and calculate revenue lists.</span></li>
+              <li class="details-item"><strong>UPDATE</strong><span>Adjust course prices or log installment payments (adjust paid amount values).</span></li>
+              <li class="details-item"><strong>DELETE</strong><span>Cancel pending course registrations or drop items from active session carts.</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- MEMBER 6 -->
+      <div class="member-card" data-member="M6" style="--active-color: var(--m6-color); --active-color-rgb: 253, 121, 168; --active-gradient: var(--m6-gradient);">
+        <div class="card-header">
+          <div class="avatar-wrapper">
+            <div class="avatar">06</div>
+            <div class="avatar-glow"></div>
+          </div>
+          <div class="header-details">
+            <h2>System Admin, Auth & Core</h2>
+            <div class="domain-badge">Central Infrastructure & Access Control</div>
+            <div class="email-container" onclick="copyEmail('it25103010@my.sliit.lk')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+              it25103010@my.sliit.lk
+            </div>
+          </div>
+        </div>
+
+        <div class="db-section">
+          <div class="section-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22c5.523 0 10-2.239 10-5V7c0-2.761-4.477-5-10-5S2 4.239 2 7v10c0 2.761 4.477 5 10 5z"></path><path d="M22 7c0 2.761-4.477 5-10 5S2 9.761 2 7"></path><path d="M2 12c0 2.761 4.477 5 10 5s10-2.239 10-5"></path></svg>
+            Assigned Database Tables
+          </div>
+          <div class="table-tags">
+            <span class="table-tag">users</span>
+          </div>
+        </div>
+
+        <div class="files-container">
+          <div class="file-group">
+            <div class="section-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+              Exclusive Source Code Files
+            </div>
+            <div class="file-list">
+              <div class="file-item"><span>User.java</span><span class="file-type-badge type-model">Model</span></div>
+              <div class="file-item"><span>Person.java</span><span class="file-type-badge type-model">Model (Abstract)</span></div>
+              <div class="file-item"><span>Identifiable.java</span><span class="file-type-badge type-model">Interface</span></div>
+              <div class="file-item"><span>Bookable.java</span><span class="file-type-badge type-model">Interface</span></div>
+              <div class="file-item"><span>UserService.java</span><span class="file-type-badge type-service">Service</span></div>
+              <div class="file-item"><span>AdminDashboardServlet.java</span><span class="file-type-badge type-servlet">Servlet</span></div>
+              <div class="file-item"><span>AuthServlet.java</span><span class="file-type-badge type-servlet">Servlet</span></div>
+              <div class="file-item"><span>AccountServlet.java</span><span class="file-type-badge type-servlet">Servlet</span></div>
+              <div class="file-item"><span>ForgotPasswordServlet.java</span><span class="file-type-badge type-servlet">Servlet</span></div>
+              <div class="file-item"><span>DBConnection.java</span><span class="file-type-badge type-util">Util</span></div>
+              <div class="file-item"><span>PasswordUtil.java</span><span class="file-type-badge type-util">Util</span></div>
+              <div class="file-item"><span>EncodingFilter.java</span><span class="file-type-badge type-util">Util</span></div>
+              <div class="file-item"><span>FixDB.java</span><span class="file-type-badge type-util">Util</span></div>
+              <div class="file-item"><span>WEB-INF/views/admin/dashboard.jsp</span><span class="file-type-badge type-view">View</span></div>
+              <div class="file-item"><span>WEB-INF/views/account.jsp</span><span class="file-type-badge type-view">View</span></div>
+              <div class="file-item"><span>WEB-INF/views/sidebar.jsp</span><span class="file-type-badge type-view">View</span></div>
+              <div class="file-item"><span>WEB-INF/views/auth/login.jsp</span><span class="file-type-badge type-view">View</span></div>
+              <div class="file-item"><span>WEB-INF/views/auth/register.jsp</span><span class="file-type-badge type-view">View</span></div>
+              <div class="file-item"><span>WEB-INF/views/auth/forgot_password.jsp</span><span class="file-type-badge type-view">View</span></div>
+              <div class="file-item"><span>index.jsp</span><span class="file-type-badge type-view">View</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="collapsible-grid">
+          <div class="collapsible-card">
+            <div class="section-title">OOP Design Patterns</div>
+            <ul class="details-list">
+              <li class="details-item"><strong>Core Architect Abstractions</strong><span>Establishes abstract models (Person) and standard interface baseline structures (Identifiable, Bookable).</span></li>
+              <li class="details-item"><strong>Encapsulation</strong><span>User password hashes and access roles are completely secured via private variables inside User class.</span></li>
+            </ul>
+          </div>
+          <div class="collapsible-card">
+            <div class="section-title">CRUD Functionalities</div>
+            <ul class="details-list">
+              <li class="details-item"><strong>CREATE</strong><span>Register new users and create cryptographic password hashes in database.</span></li>
+              <li class="details-item"><strong>READ</strong><span>Validate email/password combinations on login, and query central admin metrics logs.</span></li>
+              <li class="details-item"><strong>UPDATE</strong><span>Reset credentials passwords or change phone/fullname parameters.</span></li>
+              <li class="details-item"><strong>DELETE</strong><span>Hard-delete users or purge credentials lists.</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- DB MAPPER PANEL -->
+    <div class="db-mapper-panel">
+      <div class="db-mapper-title">
+        <h2>Interactive Relational Database Division Schema</h2>
+        <p>Click on any table card to highlight the responsible group member and view the field partitions.</p>
+      </div>
+      <div class="db-grid">
+        
+        <!-- users -->
+        <div class="db-table-card" style="--active-color: var(--m6-color);" onclick="highlightMemberCard('M6')">
+          <div class="table-name">
+            users
+            <span class="table-owner-dot"></span>
+          </div>
+          <div class="table-columns">
+            <span class="col-pk">user_id (PK)</span>
+            <span>full_name</span>
+            <span>email (UQ)</span>
+            <span>password_hash</span>
+            <span>phone</span>
+            <span>role (ENUM)</span>
+            <span>is_active</span>
+            <span>created_at</span>
+          </div>
+        </div>
+        
+        <!-- students -->
+        <div class="db-table-card" style="--active-color: var(--m1-color);" onclick="highlightMemberCard('M1')">
+          <div class="table-name">
+            students
+            <span class="table-owner-dot"></span>
+          </div>
+          <div class="table-columns">
+            <span class="col-pk">student_id (PK)</span>
+            <span class="col-fk">user_id (FK)</span>
+            <span>nic_number (UQ)</span>
+            <span>dob</span>
+            <span>address</span>
+            <span>license_type</span>
+            <span>status</span>
+          </div>
+        </div>
+        
+        <!-- notifications -->
+        <div class="db-table-card" style="--active-color: var(--m1-color);" onclick="highlightMemberCard('M1')">
+          <div class="table-name">
+            notifications
+            <span class="table-owner-dot"></span>
+          </div>
+          <div class="table-columns">
+            <span class="col-pk">notification_id (PK)</span>
+            <span class="col-fk">user_id (FK)</span>
+            <span>title</span>
+            <span>message</span>
+            <span>link</span>
+            <span>type</span>
+            <span>is_read</span>
+          </div>
+        </div>
+        
+        <!-- instructors -->
+        <div class="db-table-card" style="--active-color: var(--m2-color);" onclick="highlightMemberCard('M2')">
+          <div class="table-name">
+            instructors
+            <span class="table-owner-dot"></span>
+          </div>
+          <div class="table-columns">
+            <span class="col-pk">instructor_id (PK)</span>
+            <span class="col-fk">user_id (FK)</span>
+            <span>license_no (UQ)</span>
+            <span>specialization</span>
+            <span>experience_years</span>
+            <span>status</span>
+          </div>
+        </div>
+        
+        <!-- vehicles -->
+        <div class="db-table-card" style="--active-color: var(--m3-color);" onclick="highlightMemberCard('M3')">
+          <div class="table-name">
+            vehicles
+            <span class="table-owner-dot"></span>
+          </div>
+          <div class="table-columns">
+            <span class="col-pk">vehicle_id (PK)</span>
+            <span>registration_no (UQ)</span>
+            <span>make</span>
+            <span>model</span>
+            <span>year</span>
+            <span>transmission_type</span>
+            <span>fuel_type</span>
+            <span>status</span>
+          </div>
+        </div>
+        
+        <!-- lesson_slots -->
+        <div class="db-table-card" style="--active-color: var(--m4-color);" onclick="highlightMemberCard('M4')">
+          <div class="table-name">
+            lesson_slots
+            <span class="table-owner-dot"></span>
+          </div>
+          <div class="table-columns">
+            <span class="col-pk">slot_id (PK)</span>
+            <span class="col-fk">course_id (FK)</span>
+            <span class="col-fk">instructor_id (FK)</span>
+            <span class="col-fk">vehicle_id (FK)</span>
+            <span>lesson_date</span>
+            <span>time_slot</span>
+            <span>capacity</span>
+            <span>bookings_count</span>
+          </div>
+        </div>
+        
+        <!-- slot_bookings -->
+        <div class="db-table-card" style="--active-color: var(--m4-color);" onclick="highlightMemberCard('M4')">
+          <div class="table-name">
+            slot_bookings
+            <span class="table-owner-dot"></span>
+          </div>
+          <div class="table-columns">
+            <span class="col-pk">booking_id (PK)</span>
+            <span class="col-fk">slot_id (FK)</span>
+            <span class="col-fk">student_id (FK)</span>
+            <span class="col-fk">enrollment_id (FK)</span>
+            <span class="col-fk">schedule_id (FK)</span>
+          </div>
+        </div>
+        
+        <!-- schedules -->
+        <div class="db-table-card" style="--active-color: var(--m4-color);" onclick="highlightMemberCard('M4')">
+          <div class="table-name">
+            schedules
+            <span class="table-owner-dot"></span>
+          </div>
+          <div class="table-columns">
+            <span class="col-pk">schedule_id (PK)</span>
+            <span class="col-fk">enrollment_id (FK)</span>
+            <span class="col-fk">instructor_id (FK)</span>
+            <span class="col-fk">vehicle_id (FK)</span>
+            <span>lesson_date</span>
+            <span>time_slot</span>
+            <span>duration_minutes</span>
+            <span>lesson_type</span>
+          </div>
+        </div>
+        
+        <!-- courses -->
+        <div class="db-table-card" style="--active-color: var(--m5-color);" onclick="highlightMemberCard('M5')">
+          <div class="table-name">
+            courses
+            <span class="table-owner-dot"></span>
+          </div>
+          <div class="table-columns">
+            <span class="col-pk">course_id (PK)</span>
+            <span>course_name</span>
+            <span>license_category</span>
+            <span>total_hours</span>
+            <span>price</span>
+            <span>description</span>
+            <span>is_active</span>
+          </div>
+        </div>
+        
+        <!-- enrollments -->
+        <div class="db-table-card" style="--active-color: var(--m5-color);" onclick="highlightMemberCard('M5')">
+          <div class="table-name">
+            enrollments
+            <span class="table-owner-dot"></span>
+          </div>
+          <div class="table-columns">
+            <span class="col-pk">enrollment_id (PK)</span>
+            <span class="col-fk">student_id (FK)</span>
+            <span class="col-fk">course_id (FK)</span>
+            <span>enrollment_date</span>
+            <span>payment_status</span>
+            <span>amount_paid</span>
+            <span>status</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- GIT SANDBOX -->
+    <div class="sandbox-panel">
+      <div class="sandbox-header">
+        <h2>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+          Git Clash-Free Blueprint Sandbox
+        </h2>
+        <p>Simulate local coordinate commits to verify whether file modifications comply with our conflict-free directory rules.</p>
+      </div>
+
+      <div class="sandbox-form">
+        <div class="form-group">
+          <label for="sandboxMember">Group Member Simulating Commit</label>
+          <select id="sandboxMember" class="form-select">
+            <option value="M1">Member 01 (it25102749@my.sliit.lk)</option>
+            <option value="M2">Member 02 (it25102735@my.sliit.lk)</option>
+            <option value="M3">Member 03 (it25102894@my.sliit.lk)</option>
+            <option value="M4">Member 04 (it25102905@my.sliit.lk)</option>
+            <option value="M5">Member 05 (it25102843@my.sliit.lk)</option>
+            <option value="M6">Member 06 (it25103010@my.sliit.lk)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="sandboxFile">File Being Modified</label>
+          <select id="sandboxFile" class="form-select">
+            <!-- M1 -->
+            <option value="M1|Student.java">Student.java (Model)</option>
+            <option value="M1|Notification.java">Notification.java (Model)</option>
+            <option value="M1|StudentService.java">StudentService.java (Service)</option>
+            <option value="M1|NotificationService.java">NotificationService.java (Service)</option>
+            <option value="M1|StudentServlet.java">StudentServlet.java (Servlet)</option>
+            <option value="M1|StudentDashboardServlet.java">StudentDashboardServlet.java (Servlet)</option>
+            <option value="M1|NotificationServlet.java">NotificationServlet.java (Servlet)</option>
+            <option value="M1|student/list.jsp">student/list.jsp (View)</option>
+            <option value="M1|student/form.jsp">student/form.jsp (View)</option>
+            <option value="M1|student/dashboard.jsp">student/dashboard.jsp (View)</option>
+            <option value="M1|notifications.jsp">notifications.jsp (View)</option>
+            <!-- M2 -->
+            <option value="M2|Instructor.java">Instructor.java (Model)</option>
+            <option value="M2|InstructorService.java">InstructorService.java (Service)</option>
+            <option value="M2|InstructorServlet.java">InstructorServlet.java (Servlet)</option>
+            <option value="M2|InstructorDashboardServlet.java">InstructorDashboardServlet.java (Servlet)</option>
+            <option value="M2|InstructorApplyServlet.java">InstructorApplyServlet.java (Servlet)</option>
+            <option value="M2|instructor/list.jsp">instructor/list.jsp (View)</option>
+            <option value="M2|instructor/form.jsp">instructor/form.jsp (View)</option>
+            <option value="M2|instructor/dashboard.jsp">instructor/dashboard.jsp (View)</option>
+            <option value="M2|auth/instructor_apply.jsp">auth/instructor_apply.jsp (View)</option>
+            <!-- M3 -->
+            <option value="M3|Vehicle.java">Vehicle.java (Model)</option>
+            <option value="M3|VehicleService.java">VehicleService.java (Service)</option>
+            <option value="M3|VehicleServlet.java">VehicleServlet.java (Servlet)</option>
+            <option value="M3|vehicle/list.jsp">vehicle/list.jsp (View)</option>
+            <option value="M3|vehicle/form.jsp">vehicle/form.jsp (View)</option>
+            <option value="M3|public_vehicles.jsp">public_vehicles.jsp (View)</option>
+            <!-- M4 -->
+            <option value="M4|LessonSlot.java">LessonSlot.java (Model)</option>
+            <option value="M4|Schedule.java">Schedule.java (Model)</option>
+            <option value="M4|LessonSlotService.java">LessonSlotService.java (Service)</option>
+            <option value="M4|ScheduleService.java">ScheduleService.java (Service)</option>
+            <option value="M4|LessonSlotServlet.java">LessonSlotServlet.java (Servlet)</option>
+            <option value="M4|StudentSlotServlet.java">StudentSlotServlet.java (Servlet)</option>
+            <option value="M4|ScheduleServlet.java">ScheduleServlet.java (Servlet)</option>
+            <option value="M4|slot/list.jsp">slot/list.jsp (View)</option>
+            <option value="M4|slot/form.jsp">slot/form.jsp (View)</option>
+            <option value="M4|slot/student_slots.jsp">slot/student_slots.jsp (View)</option>
+            <option value="M4|schedule/list.jsp">schedule/list.jsp (View)</option>
+            <option value="M4|schedule/form.jsp">schedule/form.jsp (View)</option>
+            <!-- M5 -->
+            <option value="M5|Course.java">Course.java (Model)</option>
+            <option value="M5|Enrollment.java">Enrollment.java (Model)</option>
+            <option value="M5|CourseService.java">CourseService.java (Service)</option>
+            <option value="M5|EnrollmentService.java">EnrollmentService.java (Service)</option>
+            <option value="M5|CourseServlet.java">CourseServlet.java (Servlet)</option>
+            <option value="M5|EnrollmentServlet.java">EnrollmentServlet.java (Servlet)</option>
+            <option value="M5|CartServlet.java">CartServlet.java (Servlet)</option>
+            <option value="M5|StudentEnrollServlet.java">StudentEnrollServlet.java (Servlet)</option>
+            <option value="M5|course/list.jsp">course/list.jsp (View)</option>
+            <option value="M5|course/form.jsp">course/form.jsp (View)</option>
+            <option value="M5|enrollment/list.jsp">enrollment/list.jsp (View)</option>
+            <option value="M5|enrollment/form.jsp">enrollment/form.jsp (View)</option>
+            <option value="M5|enrollment/cart.jsp">enrollment/cart.jsp (View)</option>
+            <option value="M5|enrollment/cart_checkout.jsp">enrollment/cart_checkout.jsp (View)</option>
+            <option value="M5|enrollment/payment.jsp">enrollment/payment.jsp (View)</option>
+            <option value="M5|enrollment/invoice.jsp">enrollment/invoice.jsp (View)</option>
+            <option value="M5|enrollment/student_enroll.jsp">enrollment/student_enroll.jsp (View)</option>
+            <option value="M5|enrollment/course_details.jsp">enrollment/course_details.jsp (View)</option>
+            <!-- M6 -->
+            <option value="M6|User.java">User.java (Model)</option>
+            <option value="M6|Person.java">Person.java (Abstract Base)</option>
+            <option value="M6|Identifiable.java">Identifiable.java (Interface)</option>
+            <option value="M6|Bookable.java">Bookable.java (Interface)</option>
+            <option value="M6|UserService.java">UserService.java (Service)</option>
+            <option value="M6|AdminDashboardServlet.java">AdminDashboardServlet.java (Servlet)</option>
+            <option value="M6|AuthServlet.java">AuthServlet.java (Servlet)</option>
+            <option value="M6|AccountServlet.java">AccountServlet.java (Servlet)</option>
+            <option value="M6|ForgotPasswordServlet.java">ForgotPasswordServlet.java (Servlet)</option>
+            <option value="M6|DBConnection.java">DBConnection.java (Util)</option>
+            <option value="M6|PasswordUtil.java">PasswordUtil.java (Util)</option>
+            <option value="M6|EncodingFilter.java">EncodingFilter.java (Util)</option>
+            <option value="M6|FixDB.java">FixDB.java (Util)</option>
+            <option value="M6|admin/dashboard.jsp">admin/dashboard.jsp (View)</option>
+            <option value="M6|account.jsp">account.jsp (View)</option>
+            <option value="M6|sidebar.jsp">sidebar.jsp (View)</option>
+            <option value="M6|auth/login.jsp">auth/login.jsp (View)</option>
+            <option value="M6|auth/register.jsp">auth/register.jsp (View)</option>
+            <option value="M6|auth/forgot_password.jsp">auth/forgot_password.jsp (View)</option>
+            <option value="M6|index.jsp">index.jsp (Public Entrance)</option>
+          </select>
+        </div>
+
+        <button type="button" class="sandbox-btn" onclick="runSandboxCheck()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+          Run Sandbox Check
+        </button>
+      </div>
+
+      <div class="sandbox-result" id="sandboxResult">
+        <!-- JS inserts content here -->
+      </div>
+    </div>
+
+    <!-- WORKFLOW RULES PANEL -->
+    <div class="rules-panel">
+      <div class="rules-content">
+        <h2>Clash-Free GitHub Branch Rules</h2>
+        <ul class="rules-list">
+          <li class="rule-item">
+            <div class="rule-icon">1</div>
+            <div class="rule-text">
+              <strong>Isolated Feature Branches</strong>
+              <span>Always create a unique branch named after your task range before pushing code (e.g. <code>feature/student-profiles</code>). Never commit directly to the <code>main</code> branch.</span>
+            </div>
+          </li>
+          <li class="rule-item">
+            <div class="rule-icon">2</div>
+            <div class="rule-text">
+              <strong>Strict Scope Integrity</strong>
+              <span>Only open, modify, or add features inside your designated Java classes and JSP view files. Modifying files owned by other members is strictly forbidden!</span>
+            </div>
+          </li>
+          <li class="rule-item">
+            <div class="rule-icon">3</div>
+            <div class="rule-text">
+              <strong>Core Abstractions are Read-Only</strong>
+              <span>Abstract model classes like <code>Person.java</code> and interface templates (<code>Identifiable.java</code>, <code>Bookable.java</code>) are considered solid base contracts. Treat them as read-only.</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="rules-visual">
+        <div class="flow-step">
+          <div class="flow-step-icon">💻</div>
+          <span>Modify designated files inside exclusive directory mappings</span>
+        </div>
+        <div class="flow-step">
+          <div class="flow-step-icon">🏗️</div>
+          <span>Execute local Maven build verification test (<code>mvn clean test</code>)</span>
+        </div>
+        <div class="flow-step">
+          <div class="flow-step-icon">🚀</div>
+          <span>Commit and push to isolation branch with zero conflict risks</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+      DriveEdu Driving School Management System • Designed by Antigravity AI Code Companion for SLIIT CSE Students
+    </footer>
+
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div class="toast" id="clipboardToast">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+    Email address copied to clipboard!
+  </div>
+
+  <script>
+    // Search Functionality
+    const searchInput = document.getElementById('searchInput');
+    const memberCards = document.querySelectorAll('.member-card');
+    
+    searchInput.addEventListener('input', () => {
+      const query = searchInput.value.toLowerCase().trim();
+      
+      memberCards.forEach(card => {
+        const textContent = card.textContent.toLowerCase();
+        if (textContent.includes(query)) {
+          card.style.display = 'flex';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    });
+
+    // Tab Filter Functionality
+    function filterMembers(target, element) {
+      // Remove active class from buttons
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      element.classList.add('active');
+
+      memberCards.forEach(card => {
+        if (target === 'all') {
+          card.style.display = 'flex';
+          card.style.transform = 'none';
+        } else if (card.getAttribute('data-member') === target) {
+          card.style.display = 'flex';
+          card.style.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+
+    // Highlight card when clicking tables
+    function highlightMemberCard(memberId) {
+      memberCards.forEach(card => {
+        if (card.getAttribute('data-member') === memberId) {
+          card.style.display = 'flex';
+          card.style.borderColor = 'var(--active-color)';
+          card.style.boxShadow = '0 15px 50px rgba(0, 0, 0, 0.35), 0 0 30px rgba(var(--active-color-rgb), 0.2)';
+          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else {
+          card.style.boxShadow = '0 10px 40px rgba(0, 0, 0, 0.2)';
+        }
+      });
+    }
+
+    // Copy to clipboard
+    function copyEmail(email) {
+      navigator.clipboard.writeText(email).then(() => {
+        const toast = document.getElementById('clipboardToast');
+        toast.classList.add('show');
+        setTimeout(() => {
+          toast.classList.remove('show');
+        }, 2500);
+      });
+    }
+
+    // Sandbox Conflict checker
+    function runSandboxCheck() {
+      const selectedMember = document.getElementById('sandboxMember').value;
+      const fileData = document.getElementById('sandboxFile').value.split('|');
+      const fileOwner = fileData[0];
+      const fileName = fileData[1];
+
+      const resultBox = document.getElementById('sandboxResult');
+      resultBox.style.display = 'block';
+
+      const memberNames = {
+        'M1': 'Member 01 (it25102749)',
+        'M2': 'Member 02 (it25102735)',
+        'M3': 'Member 03 (it25102894)',
+        'M4': 'Member 04 (it25102905)',
+        'M5': 'Member 05 (it25102843)',
+        'M6': 'Member 06 (it25103010)'
+      };
+
+      const ownerName = memberNames[fileOwner];
+      const committerName = memberNames[selectedMember];
+
+      if (selectedMember === fileOwner) {
+        resultBox.innerHTML = `
+          <div class="result-alert alert-success">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+            <div>
+              <strong>✅ Clean Commit Integration!</strong>
+              <p style="margin-top: 4px; font-size: 0.9rem;">
+                ${committerName} successfully modified <code>${fileName}</code>. Since this file is exclusively allocated to them, there is <strong>zero clash risk</strong>. Local compile verified successfully.
+              </p>
+            </div>
+          </div>
+        `;
+      } else {
+        resultBox.innerHTML = `
+          <div class="result-alert alert-danger">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="9" x2="15" y2="15"></line><line x1="15" y1="9" x2="9" y2="15"></line></svg>
+            <div>
+              <strong>⚠️ Git Clash Conflict Detected!</strong>
+              <p style="margin-top: 4px; font-size: 0.9rem;">
+                <strong>${committerName}</strong> is attempting to commit edits inside <code>${fileName}</code>. However, this file belongs exclusively to <strong>${ownerName}</strong> according to the Clash-Free Blueprint. 
+                <br><br>
+                <em>Action Required:</em> Revert the change immediately to avoid git merge conflicts.
+              </p>
+            </div>
+          </div>
+        `;
+      }
+    }
+  </script>
+</body>
+</html>
